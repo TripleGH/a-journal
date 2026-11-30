@@ -189,6 +189,47 @@
      "mood": "fire_sunset"
     }
    ]
+  },
+  {
+   "seed": 20261130,
+   "looks": [
+    {
+     "family": "rays",
+     "mood": "fire_sunset"
+    },
+    {
+     "family": "meadow",
+     "mood": "mint_morning"
+    },
+    {
+     "family": "stars",
+     "mood": "moonlit"
+    },
+    {
+     "family": "bokeh",
+     "mood": "silver_blue"
+    },
+    {
+     "family": "sea",
+     "mood": "magenta_twilight"
+    },
+    {
+     "family": "dunes",
+     "mood": "amber_haze"
+    },
+    {
+     "family": "pines",
+     "mood": "storm_light"
+    },
+    {
+     "family": "lake",
+     "mood": "gold_sunrise"
+    },
+    {
+     "family": "aurora",
+     "mood": "deep_night"
+    }
+   ]
   }
  ]
 }
