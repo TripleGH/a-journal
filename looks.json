@@ -230,6 +230,47 @@
      "mood": "deep_night"
     }
    ]
+  },
+  {
+   "seed": 20261201,
+   "looks": [
+    {
+     "family": "bokeh",
+     "mood": "candle_gold"
+    },
+    {
+     "family": "ridges",
+     "mood": "amber_haze"
+    },
+    {
+     "family": "meadow",
+     "mood": "day_blue"
+    },
+    {
+     "family": "rays",
+     "mood": "blue_hour"
+    },
+    {
+     "family": "pines",
+     "mood": "teal_dawn"
+    },
+    {
+     "family": "sea",
+     "mood": "fire_sunset"
+    },
+    {
+     "family": "dunes",
+     "mood": "autumn_ember"
+    },
+    {
+     "family": "stars",
+     "mood": "deep_night"
+    },
+    {
+     "family": "aurora",
+     "mood": "deep_night"
+    }
+   ]
   }
  ]
 }
