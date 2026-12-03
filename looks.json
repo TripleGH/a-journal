@@ -312,6 +312,47 @@
      "mood": "autumn_ember"
     }
    ]
+  },
+  {
+   "seed": 20261203,
+   "looks": [
+    {
+     "family": "lake",
+     "mood": "blue_hour"
+    },
+    {
+     "family": "sea",
+     "mood": "rose_dawn"
+    },
+    {
+     "family": "aurora",
+     "mood": "deep_night"
+    },
+    {
+     "family": "ridges",
+     "mood": "gold_sunrise"
+    },
+    {
+     "family": "meadow",
+     "mood": "mint_morning"
+    },
+    {
+     "family": "dunes",
+     "mood": "fire_sunset"
+    },
+    {
+     "family": "rays",
+     "mood": "fire_sunset"
+    },
+    {
+     "family": "pines",
+     "mood": "violet_dusk"
+    },
+    {
+     "family": "stars",
+     "mood": "moonlit"
+    }
+   ]
   }
  ]
 }
