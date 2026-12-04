@@ -353,6 +353,47 @@
      "mood": "moonlit"
     }
    ]
+  },
+  {
+   "seed": 20261204,
+   "looks": [
+    {
+     "family": "cloudsea",
+     "mood": "magenta_twilight"
+    },
+    {
+     "family": "lake",
+     "mood": "gold_sunrise"
+    },
+    {
+     "family": "field",
+     "mood": "violet_dusk"
+    },
+    {
+     "family": "bokeh",
+     "mood": "candle_gold"
+    },
+    {
+     "family": "pines",
+     "mood": "teal_dawn"
+    },
+    {
+     "family": "meadow",
+     "mood": "day_blue"
+    },
+    {
+     "family": "aurora",
+     "mood": "deep_night"
+    },
+    {
+     "family": "stars",
+     "mood": "moonlit"
+    },
+    {
+     "family": "dunes",
+     "mood": "autumn_ember"
+    }
+   ]
   }
  ]
 }
