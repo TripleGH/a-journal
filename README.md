@@ -8,27 +8,36 @@ How it is laid out:
 
 - One folder per post, named by the post date (year-month-day).
 - `feed` holds the slides for the Instagram carousel. From November 18, 2026 they are 1080 x 1350 (Instagram's 4:5 portrait size). Older folders hold square 1080 x 1080 slides.
-- `story` holds the tall frame for Instagram stories (1080 x 1920).
+- `story` holds the tall pictures for the stories (1080 x 1920), one for every slide: `story-01.jpg`, `story-02.jpg` and so on.
 - A `posted.json` file inside a date folder means that post has already gone out.
 - `looks.json` is the picture log: which kind of picture each post used, so no two posts look alike.
+- `weekend` holds the Saturday and Sunday posts and their own copy of the slide maker. See `weekend/README.md`.
 
 The words on the slides come from Aletha's post.
 
+## The look
+
+From December 5, 2026 the weekday posts wear the garden look that the weekend posts already had: soft painted flowers and calligraphy-like letters. Gregg that day: Mom "much prefers" it, so "do all of them like that." The first weekday post in this look is the one for Monday, December 7, 2026.
+
+Before that (November 17 to December 4, 2026) the weekday slides were dark painted skies with white letters. That maker is in this shelf's history: `tools/scenes.py` and `tools/make_slides.py` as of commit 45cb660.
+
 ## The slide maker
 
-Run it as `python3 tools/make_slides.py slides.json out`.
+Run it as `python3 tools/make_slides.py slides.json out`. Run `python3 tools/make_slides.py --list` for the names of the picture types and colour stories.
 
 - `tools/make_slides.py` sets the words and checks every slide. It stops with a plain message instead of making a bad slide.
-- `tools/scenes.py` paints the pictures with code: sky, land, water, trees and light. No photos and no AI image tool, so a picture can never contain a person.
-- `tools/fonts` holds the typeface (Cormorant Garamond, open licence).
-- `tools/render_slides.py` is the old name. It now calls the new maker.
+- `tools/garden.py` paints the pictures with code: roses, peonies, hydrangeas, blossom branches, garlands, garden lattice, soft stripes and fine gold lines. No photos and no AI image tool, so a picture can never contain a person. It is the same painter as `weekend/tools/garden.py`.
+- `tools/fonts` holds the typeface (EB Garamond, open licence). The words are set in its italic with swash capitals.
+- `tools/render_slides.py` is the old name. It calls the maker.
 
-It needs Python with numpy, scipy, opencv, Pillow, and Playwright with Chromium.
+It needs Python with numpy, opencv, Pillow, and Playwright with Chromium.
 
 The rules it enforces:
 
-1. Every slide gets its own picture. No picture type twice in one post. No post repeats an earlier post.
+1. Every slide gets its own picture. No picture type and no colour story twice in one post. No post repeats another post, weekday or weekend.
 2. No people in any picture.
 3. The words are the same size on every slide of a post.
 4. The words stay inside a safe box with room on every side, the most at the bottom.
-5. Strong contrast behind every word, measured on the finished slide.
+5. No flower, leaf or line sits behind a word. Strong contrast behind every word, measured on the finished slide.
+6. Light pictures only. The two dark colour stories are used only when picked by hand.
+7. Every slide also gets its own tall story picture, painted and checked the same way.

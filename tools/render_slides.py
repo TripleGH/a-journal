@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Old name, kept so earlier instructions still work.
 
-The slide maker is tools/make_slides.py (new look, November 17, 2026). This file only passes the
-call along, so `python3 tools/render_slides.py slides.json out` makes the new slides too.
+The slide maker is tools/make_slides.py (the garden look, on weekdays from December 5, 2026). This file
+only passes the call along, so `python3 tools/render_slides.py slides.json out` makes the same slides.
 """
 import sys
 
