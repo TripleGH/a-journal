@@ -394,6 +394,47 @@
      "mood": "autumn_ember"
     }
    ]
+  },
+  {
+   "seed": 20261207,
+   "looks": [
+    {
+     "family": "frame",
+     "mood": "lilac"
+    },
+    {
+     "family": "arch",
+     "mood": "sky"
+    },
+    {
+     "family": "branch",
+     "mood": "dove"
+    },
+    {
+     "family": "ditsy",
+     "mood": "blush"
+    },
+    {
+     "family": "border",
+     "mood": "sage"
+    },
+    {
+     "family": "hydrangea",
+     "mood": "butter"
+    },
+    {
+     "family": "trellis",
+     "mood": "mint"
+    },
+    {
+     "family": "corners",
+     "mood": "ivory"
+    },
+    {
+     "family": "dots",
+     "mood": "porcelain"
+    }
+   ]
   }
  ]
 }
