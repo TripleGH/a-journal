@@ -435,6 +435,47 @@
      "mood": "porcelain"
     }
    ]
+  },
+  {
+   "seed": 20261208,
+   "looks": [
+    {
+     "family": "stripe",
+     "mood": "porcelain"
+    },
+    {
+     "family": "garland",
+     "mood": "peach"
+    },
+    {
+     "family": "trellis",
+     "mood": "ivory"
+    },
+    {
+     "family": "hydrangea",
+     "mood": "blush"
+    },
+    {
+     "family": "dots",
+     "mood": "lilac"
+    },
+    {
+     "family": "ditsy",
+     "mood": "dove"
+    },
+    {
+     "family": "frame",
+     "mood": "butter"
+    },
+    {
+     "family": "corners",
+     "mood": "sky"
+    },
+    {
+     "family": "arch",
+     "mood": "rosewater"
+    }
+   ]
   }
  ]
 }
