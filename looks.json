@@ -599,6 +599,47 @@
      "mood": "dove"
     }
    ]
+  },
+  {
+   "seed": 20261214,
+   "looks": [
+    {
+     "family": "trellis",
+     "mood": "sky"
+    },
+    {
+     "family": "stripe",
+     "mood": "dove"
+    },
+    {
+     "family": "ditsy",
+     "mood": "sage"
+    },
+    {
+     "family": "arch",
+     "mood": "ivory"
+    },
+    {
+     "family": "branch",
+     "mood": "mint"
+    },
+    {
+     "family": "dots",
+     "mood": "rosewater"
+    },
+    {
+     "family": "hydrangea",
+     "mood": "peach"
+    },
+    {
+     "family": "garland",
+     "mood": "butter"
+    },
+    {
+     "family": "border",
+     "mood": "lilac"
+    }
+   ]
   }
  ]
 }
