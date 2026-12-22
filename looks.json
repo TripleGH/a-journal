@@ -681,6 +681,121 @@
      "mood": "sage"
     }
    ]
+  },
+  {
+   "seed": 20261218,
+   "looks": [
+    {
+     "family": "ditsy",
+     "mood": "dove"
+    },
+    {
+     "family": "branch",
+     "mood": "blush"
+    },
+    {
+     "family": "garland",
+     "mood": "lilac"
+    },
+    {
+     "family": "stripe",
+     "mood": "butter"
+    },
+    {
+     "family": "corners",
+     "mood": "sage"
+    },
+    {
+     "family": "hydrangea",
+     "mood": "sky"
+    },
+    {
+     "family": "arch",
+     "mood": "porcelain"
+    },
+    {
+     "family": "dots",
+     "mood": "peach"
+    },
+    {
+     "family": "frame",
+     "mood": "mint"
+    }
+   ]
+  },
+  {
+   "seed": 20261221,
+   "looks": [
+    {
+     "family": "border",
+     "mood": "rosewater"
+    },
+    {
+     "family": "ditsy",
+     "mood": "dove"
+    },
+    {
+     "family": "dots",
+     "mood": "peach"
+    },
+    {
+     "family": "garland",
+     "mood": "ivory"
+    },
+    {
+     "family": "hydrangea",
+     "mood": "sky"
+    },
+    {
+     "family": "stripe",
+     "mood": "blush"
+    },
+    {
+     "family": "arch",
+     "mood": "butter"
+    },
+    {
+     "family": "branch",
+     "mood": "mint"
+    }
+   ]
+  },
+  {
+   "seed": 20261222,
+   "looks": [
+    {
+     "family": "frame",
+     "mood": "lilac"
+    },
+    {
+     "family": "corners",
+     "mood": "porcelain"
+    },
+    {
+     "family": "trellis",
+     "mood": "ivory"
+    },
+    {
+     "family": "garland",
+     "mood": "dove"
+    },
+    {
+     "family": "stripe",
+     "mood": "peach"
+    },
+    {
+     "family": "hydrangea",
+     "mood": "butter"
+    },
+    {
+     "family": "branch",
+     "mood": "blush"
+    },
+    {
+     "family": "dots",
+     "mood": "rosewater"
+    }
+   ]
   }
  ]
 }
