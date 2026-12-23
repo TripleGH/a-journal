@@ -1,9 +1,13 @@
 # weekend
 
-Pictures for Mom's Saturday and Sunday posts (older Come to the Fire devotionals), plus the slide maker that paints them.
+Pictures for Mom's Saturday and Sunday posts (older Come to the Fire devotionals).
 
-- `<run date>/feed/slide-NN.jpg`, `<run date>/story/story-single.jpg` (slide 1, painted) and `<run date>/story/story-NN.jpg` (slides 2 to N, from `tools/make_story_frames.py`): one folder per post, named for the day it runs. Every slide goes to stories.
-- `tools/`: the garden-look slide maker. `make_slides.py` here also takes `"hook": true` (a bigger first slide). Without that key it behaves like the weekday maker.
-- `looks.json`: the log that keeps two weekend posts from looking alike.
+From December 26, 2026 the weekend posts are the same as the weekday posts, in look and in writing. Gregg, December 23, 2026: "make the weekend posts the same in both look at content. this is the new standard."
 
-The weekday robot uses the `tools/` folder and `looks.json` at the top of the repo, not these.
+- `<run date>/feed/slide-NN.jpg` and `<run date>/story/story-NN.jpg`: one folder per post, named for the day it runs, with a feed picture and a story picture for every slide. (Folders before December 26, 2026 hold the older look, and call the first story picture `story-single.jpg`.)
+- `looks.json`: the log of which pictures the weekend posts used, so no two posts look alike.
+- `tools/make_slides.py`: only passes the call along. The one slide maker is `tools/make_slides.py` at the top of the repo.
+
+To make a weekend post: `python3 tools/make_slides.py slides.json out --weekend`
+
+The old weekend maker is in this shelf's history, as of commit 7f1638a.
