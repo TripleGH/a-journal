@@ -19,6 +19,8 @@ The words on the slides come from Aletha's post.
 
 From December 5, 2026 the weekday posts wear the garden look that the weekend posts already had: soft painted flowers and calligraphy-like letters. Gregg that day: Mom "much prefers" it, so "do all of them like that." The first weekday post in this look is the one for Monday, December 7, 2026.
 
+From December 24, 2026 the flowers stay and the letters change. Gregg asked for a simpler serif, set flush left, with a big first letter: the words are now upright Lora, and each slide opens with one large calligraphy letter in a flower color. The words changed too: every set opens with a hook from Aletha's post, builds to one moment, turns to the reader, and ends by asking her to send it to someone. The weekend posts keep their own maker and look.
+
 Before that (November 17 to December 4, 2026) the weekday slides were dark painted skies with white letters. That maker is in this shelf's history: `tools/scenes.py` and `tools/make_slides.py` as of commit 45cb660.
 
 ## The slide maker
@@ -27,7 +29,7 @@ Run it as `python3 tools/make_slides.py slides.json out`. Run `python3 tools/mak
 
 - `tools/make_slides.py` sets the words and checks every slide. It stops with a plain message instead of making a bad slide.
 - `tools/garden.py` paints the pictures with code: roses, peonies, hydrangeas, blossom branches, garlands, garden lattice, soft stripes and fine gold lines. No photos and no AI image tool, so a picture can never contain a person. It is the same painter as `weekend/tools/garden.py`.
-- `tools/fonts` holds the typeface (EB Garamond, open licence). The words are set in its italic with swash capitals.
+- `tools/fonts` holds the typefaces, both with an open licence: Lora for the words, and EB Garamond Italic for the big first letter and the verse references.
 - `tools/render_slides.py` is the old name. It calls the maker.
 
 It needs Python with numpy, opencv, Pillow, and Playwright with Chromium.

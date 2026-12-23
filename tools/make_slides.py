@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Make the Come to the Fire slides. The garden look: soft painted flowers and swash letters.
+Make the Come to the Fire slides. The garden look: soft painted flowers, and storybook type: an upright
+serif (Lora), flush left, with one big swash letter opening each slide (December 23, 2026).
 
 This is the look of the weekend posts. From December 5, 2026 the weekday posts wear it too. Gregg that
 day: Mom "much prefers" the flowery pictures and the calligraphy-like letters, so "do all of them like that."
@@ -11,10 +12,9 @@ day: Mom "much prefers" the flowery pictures and the calligraphy-like letters, s
 slides.json:   {"seed": 20261207, "slides": ["text one", "text two", ...]}
   seed    the post date as a number (YYYYMMDD). It decides which pictures get painted.
   slides  the words. A line break inside a slide splits off a verse reference,
-          which is set smaller, with a small leaf ornament on each side.
+          which is set smaller, below the words.
   looks   optional. [{"family": "trellis", "mood": "blush"}, null, ...] picks a picture by hand
           (null lets the tool choose). Run with --list to see the names.
-  style   optional. "upright" sets the words in upright letters instead of the swash italic.
 
 What this tool guarantees. It stops with a plain message instead of making a bad slide.
   1. Every slide gets its own picture, painted by code (tools/garden.py): flowers, leaves, garlands,
@@ -56,20 +56,23 @@ REPO = TOOLS.parent
 FONT_DIR = TOOLS / "fonts"
 LOOKS_FILE = REPO / "looks.json"
 WEEKEND_LOOKS_FILE = REPO / "weekend" / "looks.json"      # read only: the weekend posts wear the same look
-FONT_ITALIC, FONT_UPRIGHT = "EBGaramond-Italic-600.woff2", "EBGaramond-600.woff2"
+FONT_ITALIC, FONT_TEXT = "EBGaramond-Italic-600.woff2", "Lora-600.woff2"      # the big first letter and the references; the words
 
 # The safe boxes. Words never leave them.
 #   Feed: Instagram's profile grid crops a 4:5 post to its middle 3:4, and older views crop to a
 #         square. This box sits inside both crops.
 #   Story: Instagram covers the top (name bar) and the bottom (reply bar) of a story.
-FEED = dict(name="feed", W=1080, H=1350, left=100, right=100, top=150, bottom=190)
-STORY = dict(name="story", W=1080, H=1920, left=100, right=100, top=270, bottom=400)
+FEED = dict(name="feed", W=1080, H=1350, left=110, right=90, top=150, bottom=190)
+STORY = dict(name="story", W=1080, H=1920, left=110, right=90, top=270, bottom=400)
 
-FONT_MAX, FONT_MIN = 96, 72           # px on a 1080 px wide slide
+FONT_MAX, FONT_MIN = 80, 64           # px on a 1080 px wide slide
 ROOM = 110                            # px of the safe box left free, top and bottom together, so the picture has room.
-ROOM_MIN_FONT = 80                    # the words give up that room before they drop below this size
-LINE_H = 1.18
-SLACK = 34                            # px kept free inside the box for ink that overhangs (swashes, quote marks)
+ROOM_MIN_FONT = 70                    # the words give up that room before they drop below this size
+LINE_H = 1.30
+CAP_H = 1.98                          # height of the big first letter, as a part of the text size: the top of line 1 to the foot of line 2
+CAP_GAP = 0.07
+HANG = 48                             # px an opening quote mark may hang into the left margin
+SLACK = 10                            # px kept free inside the box for ink that overhangs (swashes, quote marks)
 REF_SIZE, REF_GAP = 0.60, 0.55        # verse reference: size and gap, as parts of the main size
 MAX_CHARS = 170
 TRIES = 4                             # pictures tried per slide before giving up
@@ -106,50 +109,40 @@ def stop(msg):
 # --------------------------------------------------------------------------- setting the words
 
 BASE_HTML = """<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face {{ font-family:'CTF Text'; font-weight:600; font-style:italic; src:url('{fonts}/{ital}') format('woff2'); }}
-@font-face {{ font-family:'CTF Text'; font-weight:600; font-style:normal; src:url('{fonts}/{upr}') format('woff2'); }}
+@font-face {{ font-family:'CTF Text'; font-weight:600; src:url('{fonts}/{text}') format('woff2'); }}
+@font-face {{ font-family:'CTF Cap'; font-weight:600; src:url('{fonts}/{ital}') format('woff2'); }}
 html,body {{ margin:0; padding:0; background:transparent; }}
 #c {{ position:relative; overflow:hidden; }}
-.txt {{ font-family:'CTF Text',Georgia,serif; font-weight:600; font-style:{style}; line-height:{lh}; font-kerning:normal;
-       font-feature-settings:"kern","liga","lnum","calt"; }}
-.sw {{ font-feature-settings:"kern","liga","lnum","calt","swsh"; }}
-.dl {{ font-feature-settings:"kern","liga","lnum","calt","dlig"; }}
-#b {{ position:absolute; text-align:center; }}
-.ln {{ white-space:nowrap; }}
-.ref {{ white-space:nowrap; line-height:1.25; }}
-.orn {{ opacity:.62; font-style:normal; }}
+.txt {{ font-family:'CTF Text',Georgia,serif; font-weight:600; font-kerning:normal; font-feature-settings:"kern","liga","lnum"; }}
+.ln {{ position:absolute; white-space:nowrap; line-height:1; }}
+.cap {{ font-family:'CTF Cap'; font-weight:600; }}
+.ref {{ position:absolute; white-space:nowrap; line-height:1; }}
+.cap {{ font-feature-settings:"kern","swsh"; }}
+.cap.plain {{ font-feature-settings:"kern"; }}
+.ref {{ font-feature-settings:"kern","liga","lnum"; }}
 #m {{ position:absolute; left:-20000px; top:0; white-space:nowrap; font-size:100px; }}
 </style></head><body></body></html>"""
 
-MEASURE_JS = """async ([words, refs]) => {
-  await document.fonts.load("italic 600 100px 'CTF Text'");
+MEASURE_JS = """async ([words, refs, caps]) => {
   await document.fonts.load("600 100px 'CTF Text'");
+  await document.fonts.load("600 100px 'CTF Cap'");
   await document.fonts.ready;
   const host = document.createElement('div');
   host.id = 'm'; host.className = 'txt';
   document.body.appendChild(host);
   const w = h => { host.innerHTML = '<span>' + h + '</span>'; return host.firstChild.getBoundingClientRect().width; };
   const out = {words: words.map(w), refs: refs.map(w), space: w('n n') - w('nn')};
+  const cv = document.createElement('canvas').getContext('2d');
+  const probe = document.createElement('canvas'); probe.width = 900; probe.height = 700;
   host.remove();
   return out;
 }"""
 
 
-def mark_word(w):
-    """One word as HTML. A word that starts with a capital gets the swash form of that capital,
-    except I and J (kept plain so that "I", "Jesus" and "John" can never be misread) and words in
-    all capitals such as NLT."""
-    letters = [c for c in w if c.isalpha()]
-    body = html.escape(w).replace("ct", '<span class="dl">ct</span>')     # the one fancy ligature that stays easy to read
-    if letters and letters[0].isupper() and letters[0] not in PLAIN_CAPS \
-            and not (len(letters) > 1 and all(c.isupper() for c in letters)):
-        return f'<span class="sw">{body}</span>'
-    return body
-
-
-def mark_ref(ref):
-    inner = " ".join(mark_word(w) for w in ref.split())
-    return f'<span class="orn">☙</span>&nbsp;{inner}&nbsp;<span class="orn">❧</span>'
+def cap_of(text):
+    """Split off the big first letter: (opening quote mark, letter, what is left of the first word)."""
+    m = re.match(r"^([\u201c\u2018\"']*)([A-Za-z])(\S*)", text)
+    return (m.group(1), m.group(2).upper(), m.group(3)) if m else ("", "", "")
 
 
 def split_slide(text):
@@ -159,12 +152,24 @@ def split_slide(text):
     return " ".join(text.split()), ""
 
 
-def break_lines(words, widths, space, maxw):
-    """Fewest lines that fit, then the most even split. Prefers to turn after punctuation and
-    never leaves a small word like 'the' or 'of' hanging at the end of a line."""
+def short_beats(words):
+    """Short sentences in a row ("One month. Six months. Eighteen months.") each get a line of their own.
+    Returns the places where a line has to turn."""
+    ends = [i + 1 for i, w in enumerate(words) if w.rstrip("\u201d\u2019\"'")[-1:] in ".!?"]
+    runs = list(zip([0] + ends[:-1], ends))
+    turns = set()
+    for (a, b), (c, d) in zip(runs, runs[1:]):
+        if b - a <= 4 and d - c <= 4:
+            turns.update((a, b, d))
+    return turns - {0, len(words)}
+
+
+def break_lines(words, widths, space, maxw, indent):
+    """Flush-left lines. The first two lines are shorter by `indent`, to make room for the big first letter.
+    Fewest lines that fit, then the narrowest even column, turning after punctuation where it can and never
+    leaving a small word such as 'the' or 'of' at the end of a line."""
     n = len(words)
-    if any(w > maxw for w in widths):
-        return None
+    turns = short_beats(words)
     pre = [0.0]
     for w in widths:
         pre.append(pre[-1] + w)
@@ -172,82 +177,125 @@ def break_lines(words, widths, space, maxw):
     def lw(i, j):
         return pre[j] - pre[i] + space * (j - i - 1)
 
-    L, cur = 1, 0.0
-    for w in widths:
-        if cur == 0:
-            cur = w
-        elif cur + space + w <= maxw:
-            cur += space + w
-        else:
-            L, cur = L + 1, w
-    target = lw(0, n) / L
-    INF = float("inf")
-    best = [[INF] * (L + 1) for _ in range(n + 1)]
-    back = [[-1] * (L + 1) for _ in range(n + 1)]
-    best[0][0] = 0.0
-    for j in range(1, n + 1):
-        for l in range(1, min(L, j) + 1):
-            for i in range(l - 1, j):
-                if best[i][l - 1] == INF:
-                    continue
-                w = lw(i, j)
-                if w > maxw:
-                    continue
-                c = best[i][l - 1] + ((w - target) / maxw) ** 2
-                if j < n:
-                    last = words[j - 1]
-                    if last.lower().strip("“”\"'‘’.,;:!?()") in WEAK_END:
-                        c += 0.02
-                    if last[-1:] in ",;:":
-                        c -= 0.012
-                    if last.rstrip("”’\"'")[-1:] in ".!?":
-                        c -= 0.04          # a sentence ends here: the best place to turn
-                    elif j - 2 >= i and words[j - 2].rstrip("”’\"'")[-1:] in ".!?":
-                        c += 0.06          # never leave the first word of a new sentence hanging
-                elif j - i == 1 and L > 1:
-                    c += 0.03
-                if c < best[j][l]:
-                    best[j][l], back[j][l] = c, i
-    if best[n][L] == INF:
+    def solve(col, L):
+        room = [col - (indent if l < 2 else 0.0) for l in range(L)]
+        INF = float("inf")
+        best = [[INF] * (L + 1) for _ in range(n + 1)]
+        back = [[-1] * (L + 1) for _ in range(n + 1)]
+        best[0][0] = 0.0
+        for l in range(1, L + 1):
+            for j in range(l, n + 1):
+                for i in range(l - 1, j):
+                    if best[i][l - 1] == INF:
+                        continue
+                    w = lw(i, j)
+                    if w > room[l - 1] or any(i < t < j for t in turns):
+                        continue
+                    gap = (room[l - 1] - w) / maxw
+                    c = best[i][l - 1] + (gap ** 2 if j < n else 0.25 * gap ** 2)
+                    if j < n:
+                        last = words[j - 1]
+                        if last.lower().strip("\u201c\u201d\"'\u2018\u2019.,;:!?()") in WEAK_END:
+                            c += 0.02
+                        if last[-1:] in ",;:":
+                            c -= 0.012
+                        if last[-1:] == "—":
+                            c -= 0.30
+                        if last.rstrip("\u201d\u2019\"'")[-1:] in ".!?":
+                            c -= 0.05
+                        elif j - 2 >= i and words[j - 2].rstrip("\u201d\u2019\"'")[-1:] in ".!?":
+                            c += 0.06
+                    elif j - i == 1 and L > 2:
+                        c += 0.05                       # no single word alone on the last line
+                    if c < best[j][l]:
+                        best[j][l], back[j][l] = c, i
+        if best[n][L] == INF:
+            return None
+        out, j, l = [], n, L
+        while l > 0:
+            i = back[j][l]
+            out.append((i, j))
+            j, l = i, l - 1
+        return out[::-1], best[n][L]
+
+    for L in range(2 if n > 1 else 1, 16):
+        if solve(maxw, L):
+            break
+    else:
         return None
-    out, j, l = [], n, L
-    while l > 0:
-        i = back[j][l]
-        out.append((i, j))
-        j, l = i, l - 1
-    return out[::-1]
+    choice = None
+    col = maxw
+    while col > maxw * 0.62:                            # draw the column in while it still takes the same number of lines
+        r = solve(col, L)
+        if not r:
+            break
+        if choice is None or r[1] <= choice[1] + 1e-9:
+            choice = r
+        col -= maxw * 0.02
+    return choice[0]
 
 
 def layout(slide, size, maxw):
     """Lines for one slide at one size: a list of (first word, last word + 1), and the height."""
     k = size / 100.0
-    spans = break_lines(slide["words"], [w * k for w in slide["widths"]], slide["space"] * k, maxw)
+    spans = break_lines(slide["words"], [w * k for w in slide["widths"]], slide["space"] * k, maxw, slide["indent"] * k)
     if spans is None or slide["refw"] * k * REF_SIZE > maxw:
         return None, 0.0
-    h = len(spans) * size * LINE_H + ((REF_GAP + REF_SIZE * 1.25) * size if slide["ref"] else 0.0)
+    h = max(2, len(spans)) * size * LINE_H + ((REF_GAP + REF_SIZE * 1.25) * size if slide["ref"] else 0.0)
     return spans, h
 
 
-def layer_html(spec, slide, spans, size, top, colour):
-    inner = "".join('<div class="ln"><span class="l">' + " ".join(slide["marks"][i:j]) + "</span></div>" for i, j in spans)
+def layer_html(spec, slide, spans, size, top, colour, cap_colour):
+    """The big first letter, then every line from the same left edge."""
+    k, L, out = size / 100.0, spec["left"], []
+    base1 = top + size * 0.95                            # foot of the first line
+    c = slide["cap"]
+    if c["letter"]:
+        fs = c["fs"] * k
+        out.append(f'<svg style="position:absolute;left:0;top:0;overflow:visible" width="{spec["W"]}" height="{spec["H"]}">'
+                   f'<text class="cap{" plain" if c["letter"] in PLAIN_CAPS else ""}" x="{L - c["x0"] * k:.2f}" y="{base1 + size * LINE_H - c["tail"] * k:.2f}" '
+                   f'font-size="{fs:.2f}" fill="{cap_colour}">{c["letter"]}</text></svg>')
+        if c["quote"]:
+            out.append(f'<div class="ln" style="left:{L - 0.60 * size:.1f}px;top:{base1 - size * 1.12:.1f}px;font-size:{size * 1.3:.1f}px;color:{cap_colour}">{c["quote"]}</div>')
+    for l, (i, j) in enumerate(spans):
+        x = L + (slide["indent"] * k if l < 2 else 0.0)
+        out.append(f'<div class="ln" style="left:{x:.2f}px;top:{base1 + l * size * LINE_H - size * 0.866:.2f}px"><span class="l">'
+                   + " ".join(slide["marks"][i:j]) + "</span></div>")
     if slide["ref"]:
-        inner += (f'<div class="ref" style="font-size:{size * REF_SIZE:.2f}px;margin-top:{size * REF_GAP:.2f}px">'
-                  f'<span class="l">{mark_ref(slide["ref"])}</span></div>')
-    return (f'<div id="c" style="width:{spec["W"]}px;height:{spec["H"]}px"><div id="b" class="txt" style="left:{spec["left"]}px;'
-            f'width:{spec["W"] - spec["left"] - spec["right"]}px;top:{top:.2f}px;font-size:{size}px;color:{colour}">{inner}</div></div>')
+        y = base1 + (max(2, len(spans)) - 1) * size * LINE_H + size * (REF_GAP + 0.05)
+        out.append(f'<div class="ref" style="left:{L}px;top:{y:.2f}px;font-size:{size * REF_SIZE:.2f}px;color:{cap_colour}"><span class="l">{html.escape(slide["ref"])}</span></div>')
+    return (f'<div id="c" class="txt" style="width:{spec["W"]}px;height:{spec["H"]}px;font-size:{size}px;color:{colour}">{"".join(out)}</div>')
 
 
 LINES_JS = "() => [...document.querySelectorAll('.l')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })"
 
 
-def shoot_words(page, spec, slide, spans, size, colour):
-    """Set the words, photograph them on a clear background, and centre the ink in the safe box.
-    Returns the picture of the words (RGBA, 0..1), where the ink is, and a box for each line."""
+def cap_colour_of(mood):
+    """A deep flower colour for the big first letter, darkened until it reads at 4.5 to 1 on the ground."""
+    pal = garden.MOODS[mood]
+    ramp = max(pal["flowers"] + [pal["accent"]], key=lambda r: colour_sat(r.deep))
+    ground = colour_lum(pal["ground"])
+    for t in range(0, 11):
+        c = garden.mix(ramp.deep, pal["ink"], t / 10)
+        a, b = sorted((colour_lum(c), ground))
+        if (b + 0.05) / (a + 0.05) >= 4.8:
+            return c
+    return pal["ink"]
+
+
+def colour_sat(h):
+    c = [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+    return max(c) - min(c)
+
+
+def shoot_words(page, spec, slide, spans, size, colour, cap_colour=None):
+    """Set the words, photograph them on a clear background, and centre the ink up and down in the safe box.
+    The left edge never moves. Returns the picture of the words (RGBA, 0..1), where the ink is, and a box for each line."""
     W, H = spec["W"], spec["H"]
-    box_w, box_h = W - spec["left"] - spec["right"], H - spec["top"] - spec["bottom"]
-    h = len(spans) * size * LINE_H + ((REF_GAP + REF_SIZE * 1.25) * size if slide["ref"] else 0.0)
+    box_h = H - spec["top"] - spec["bottom"]
+    h = max(2, len(spans)) * size * LINE_H + ((REF_GAP + REF_SIZE * 1.25) * size if slide["ref"] else 0.0)
     page.set_viewport_size({"width": W, "height": H})
-    page.evaluate("h => { document.body.innerHTML = h; }", layer_html(spec, slide, spans, size, spec["top"] + (box_h - h) / 2, colour))
+    page.evaluate("h => { document.body.innerHTML = h; }", layer_html(spec, slide, spans, size, spec["top"] + (box_h - h) / 2, colour, cap_colour or colour))
     page.evaluate("document.fonts.ready")
     lines = page.evaluate(LINES_JS)
     png = page.screenshot(type="png", omit_background=True, clip={"x": 0, "y": 0, "width": W, "height": H})
@@ -257,27 +305,43 @@ def shoot_words(page, spec, slide, spans, size, colour):
     if len(ys) == 0:
         stop("no letters were drawn. Are the font files missing from tools/fonts?")
     dy = int(round(spec["top"] + box_h / 2 - (ys.min() + ys.max() + 1) / 2))
-    dx = int(round(spec["left"] + box_w / 2 - (xs.min() + xs.max() + 1) / 2))
-    if dy or dx:
-        layer = np.roll(layer, (dy, dx), axis=(0, 1))
+    if dy:
+        layer = np.roll(layer, dy, axis=0)
         if dy > 0:
             layer[:dy] = 0
-        elif dy < 0:
+        else:
             layer[dy:] = 0
-        if dx > 0:
-            layer[:, :dx] = 0
-        elif dx < 0:
-            layer[:, dx:] = 0
         glyph = (layer[..., 3] > 0.5).astype(np.uint8)
         ys, xs = np.nonzero(glyph)
     ink = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
-    lines = [(a + dx, b + dy, c + dx, d + dy) for a, b, c, d in lines]
+    k = size / 100.0
+    lines = [(spec["left"] - 6 if n < 2 else a, b + dy, c, d + dy) for n, (a, b, c, d) in enumerate(lines)]
     return dict(layer=layer, glyph=glyph, ink=ink, lines=lines, n_lines=len(spans))
+
+
+def cap_metrics(page, letters):
+    """For each big first letter, at text size 100: the font size that makes it CAP_H tall above the line,
+    where its ink starts, and how wide the ink is."""
+    out = {}
+    for ch in letters:
+        cls = "cap plain" if ch in PLAIN_CAPS else "cap"
+        page.set_viewport_size({"width": 900, "height": 700})
+        page.evaluate("h => { document.body.innerHTML = h; }",
+                      f'<svg width="900" height="700"><text class="{cls}" x="300" y="450" font-size="300">{ch}</text></svg>')
+        page.evaluate("document.fonts.load(\"600 100px 'CTF Cap'\")")
+        png = page.screenshot(type="png", omit_background=True)
+        al = np.asarray(Image.open(io.BytesIO(png)).convert("RGBA"))[..., 3] > 128
+        ys, xs = np.nonzero(al)
+        up, down = 450 - ys.min(), max(0, ys.max() + 1 - 450)
+        tail = down if down > 0.12 * up else 0           # a letter with a real tail (J, Q) is fitted tail and all
+        k = CAP_H * 100 / (up + tail)
+        out[ch] = (300 * k, (xs.min() - 300) * k, (xs.max() + 1 - xs.min()) * k, tail * k)
+    return out
 
 
 def ink_fits(spec, ink):
     x0, y0, x1, y1 = ink
-    return (x0 >= spec["left"] - 3 and spec["W"] - x1 >= spec["right"] - 3
+    return (x0 >= spec["left"] - HANG and spec["W"] - x1 >= spec["right"] - 3
             and y0 >= spec["top"] - 3 and spec["H"] - y1 >= spec["bottom"] - 3)
 
 
@@ -379,11 +443,29 @@ def contrast_of(final, glyph, text_lum):
     return ratio(text_lum, p50), ratio(text_lum, worst_bg)
 
 
+def open_browser(p):
+    """Chromium as Playwright finds it, or the copy that is already on the computer."""
+    try:
+        return p.chromium.launch()
+    except Exception:
+        if Path("/opt/pw-browsers/chromium").exists():
+            return p.chromium.launch(executable_path="/opt/pw-browsers/chromium")
+        raise
+
+
 def shoot_art(page, svg, W, H):
     page.set_viewport_size({"width": W, "height": H})
     page.evaluate("h => { document.body.innerHTML = h; }", svg)
     png = page.screenshot(type="png", clip={"x": 0, "y": 0, "width": W, "height": H})
     return np.asarray(Image.open(io.BytesIO(png)).convert("RGB")).astype(F) / 255.0
+
+
+def art_box(family, spec, ink):
+    """Where the painter may not go. A panel is always the full width of the text column, so it sits in the
+    middle of the slide although the words are flush left."""
+    if family in garden.OPEN:
+        return ink
+    return (min(ink[0], spec["left"]), ink[1], spec["W"] - spec["left"], ink[3])
 
 
 def make_one(page, spec, words, look, seed, n, first=None):
@@ -393,7 +475,7 @@ def make_one(page, spec, words, look, seed, n, first=None):
     x0, y0, x1, y1 = words["ink"]
     margins = dict(left=x0, right=W - x1, top=y0, bottom=H - y1)
     for side in ("left", "right", "top", "bottom"):
-        if margins[side] < spec[side] - 3:
+        if margins[side] < spec[side] - (HANG if side == "left" else 3):
             stop(f"slide {n}: the words reach {margins[side]} px from the {side} edge on the {spec['name']} picture; "
                  f"the rule is {spec[side]} px. Shorten slide {n}.")
     text_lum = colour_lum(garden.ink_colour(look["mood"]))
@@ -401,7 +483,7 @@ def make_one(page, spec, words, look, seed, n, first=None):
     last = None
     order = list(range(TRIES)) if first is None else [first] + [j for j in range(TRIES) if j != first]
     for j in order:
-        art = shoot_art(page, garden.paint_svg(look["family"], look["mood"], seed + 1000 * j, W, H, words["ink"], words["lines"]), W, H)
+        art = shoot_art(page, garden.paint_svg(look["family"], look["mood"], seed + 1000 * j, W, H, art_box(look["family"], spec, words["ink"]), words["lines"]), W, H)
         final = art * (1 - a) + words["layer"][..., :3] * a
         typ, worst = contrast_of(final, words["glyph"], text_lum)
         last = (final, typ, worst, j)
@@ -474,12 +556,11 @@ def main(argv):
     out = Path(args[1]).resolve()
     seed = int(spec_in.get("seed", 0))
     texts = [t for t in spec_in["slides"] if t.strip()]
-    style = "normal" if spec_in.get("style") == "upright" else "italic"
     if not seed:
         stop('slides.json needs "seed": the post date as a number, like 20261207.')
     if not 3 <= len(texts) <= 10:
-        stop(f"{len(texts)} slides. Use 7 to 9 (never fewer than 3 or more than 10).")
-    for name in (FONT_ITALIC, FONT_UPRIGHT):
+        stop(f"{len(texts)} slides. Use 8 to 10 (never fewer than 3 or more than 10).")
+    for name in (FONT_ITALIC, FONT_TEXT):
         if not (FONT_DIR / name).exists():
             stop(f"the font file tools/fonts/{name} is missing.")
     slides = []
@@ -487,8 +568,12 @@ def main(argv):
         main_text, ref = split_slide(t)
         if len(main_text) > MAX_CHARS:
             stop(f"slide {i} has {len(main_text)} characters. The limit is {MAX_CHARS}. Shorten it.")
+        quote, letter, rest = cap_of(main_text)
         ws = main_text.split()
-        slides.append(dict(text=main_text, ref=ref, words=ws, marks=[mark_word(w) for w in ws]))
+        lone = bool(letter) and not rest                 # "I think": the big letter is the whole first word
+        if letter:
+            ws = ws[1:] if lone else [rest] + ws[1:]
+        slides.append(dict(text=main_text, ref=ref, words=ws, marks=[html.escape(w) for w in ws], cap=dict(quote=quote, letter=letter, lone=lone)))
 
     hist = load_history()
     before, after = neighbours(hist, seed)
@@ -498,18 +583,26 @@ def main(argv):
     for left_over in list((out / "feed").glob("slide-*.jpg")) + list((out / "story").glob("story-*.jpg")):
         left_over.unlink()                    # no picture from an earlier run can ride along with this post
     base = out / "work" / "base.html"
-    base.write_text(BASE_HTML.format(fonts=FONT_DIR.as_uri(), ital=FONT_ITALIC, upr=FONT_UPRIGHT, style=style, lh=LINE_H))
+    base.write_text(BASE_HTML.format(fonts=FONT_DIR.as_uri(), ital=FONT_ITALIC, text=FONT_TEXT))
     report, story_report = [], []
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = open_browser(p)
         page = browser.new_page(viewport={"width": 1080, "height": 1350}, device_scale_factor=1)
         page.goto(base.as_uri())
         flat = [m for s in slides for m in s["marks"]]
-        m = page.evaluate(MEASURE_JS, [flat, [mark_ref(s["ref"]) if s["ref"] else "" for s in slides]])
+        m = page.evaluate(MEASURE_JS, [flat, [html.escape(s["ref"]) for s in slides], []])
         k = 0
         for s, rw in zip(slides, m["refs"]):
             s["widths"], s["space"], s["refw"] = m["words"][k:k + len(s["words"])], m["space"], rw
             k += len(s["words"])
+        caps = cap_metrics(page, sorted({s["cap"]["letter"] for s in slides if s["cap"]["letter"]}))
+        for s in slides:
+            c = s["cap"]
+            if c["letter"]:
+                c["fs"], c["x0"], wide, c["tail"] = caps[c["letter"]]
+                s["indent"] = wide + CAP_GAP * 100 + (s["space"] * 0.75 if c["lone"] else 0.0)
+            else:
+                s["indent"] = 0.0
 
         # one size for the whole set: the biggest at which every slide still fits its box, measured on the real ink
         box_w = FEED["W"] - FEED["left"] - FEED["right"]
@@ -535,8 +628,8 @@ def main(argv):
 
         def fit(i, fam, mood):
             a, b = shots[i], story_shots[i]
-            return (garden.fits(fam, mood, FEED["W"], FEED["H"], a["ink"], a["lines"])
-                    and garden.fits(fam, mood, STORY["W"], STORY["H"], b["ink"], b["lines"]))
+            return (garden.fits(fam, mood, FEED["W"], FEED["H"], art_box(fam, FEED, a["ink"]), a["lines"])
+                    and garden.fits(fam, mood, STORY["W"], STORY["H"], art_box(fam, STORY, b["ink"]), b["lines"]))
 
         looks = choose_looks(slides, seed, before, after, spec_in.get("looks"), fit)
 
@@ -544,14 +637,14 @@ def main(argv):
         feed, stories = [], []
         for i, (s, sp, look) in enumerate(zip(slides, spans, looks), 1):
             colour = garden.ink_colour(look["mood"])
-            img, facts = make_one(page, FEED, shoot_words(page, FEED, s, sp, size, colour), look, seed * 100 + i, i)
+            img, facts = make_one(page, FEED, shoot_words(page, FEED, s, sp, size, colour, cap_colour_of(look["mood"])), look, seed * 100 + i, i)
             Image.fromarray(img).save(out / "feed" / f"slide-{i:02d}.jpg", quality=92, subsampling=0, optimize=True)
             feed.append(img)
             mg = facts["margins"]
             report.append(f"slide {i:2d}: {look['family']:9s} {look['mood']:10s} {len(s['text']):3d} chars, {facts['lines']} lines, "
                           f"margins L{mg['left']} R{mg['right']} T{mg['top']} B{mg['bottom']}, "
                           f"contrast typical {facts['typical']:.1f} worst {facts['worst']:.1f}")
-            tall, facts = make_one(page, STORY, shoot_words(page, STORY, s, sp, size, colour), look, seed * 100 + i, i,
+            tall, facts = make_one(page, STORY, shoot_words(page, STORY, s, sp, size, colour, cap_colour_of(look["mood"])), look, seed * 100 + i, i,
                                    first=facts["variant"])
             Image.fromarray(tall).save(out / "story" / f"story-{i:02d}.jpg", quality=92, subsampling=0, optimize=True)
             stories.append(tall)
@@ -560,7 +653,7 @@ def main(argv):
                                 f"T{mg['top']} B{mg['bottom']}, contrast typical {facts['typical']:.1f} worst {facts['worst']:.1f}")
         browser.close()
 
-    contact_sheet(feed, out / "sheet.jpg", 540, 4)
+    contact_sheet(feed, out / "sheet.jpg", 675, 5)
     contact_sheet(stories, out / "sheet-stories.jpg", 640, 5)
 
     # count what is on the disk: a feed slide and a story picture for every slide, each the right size
@@ -576,7 +669,7 @@ def main(argv):
     fams = [l["family"] for l in looks]
     mds = [l["mood"] for l in looks]
     head = [f"text size on every slide: {size} px (limits {FONT_MIN} to {FONT_MAX})",
-            f"letters: EB Garamond semi-bold, {'upright' if style == 'normal' else 'swash italic'}",
+            "letters: Lora semi-bold, flush left; first letter EB Garamond swash italic",
             f"picture types: {', '.join(fams)}",
             f"colour stories: {', '.join(mds)}",
             f"no picture type repeated: {'yes' if len(set(fams)) == len(fams) else 'NO'}",
