@@ -3,11 +3,16 @@
 Make the Come to the Fire slides. The garden look: soft painted flowers, and storybook type: an upright
 serif (Lora), flush left, with one big swash letter opening each slide (December 23, 2026).
 
-This is the look of the weekend posts. From December 5, 2026 the weekday posts wear it too. Gregg that
-day: Mom "much prefers" the flowery pictures and the calligraphy-like letters, so "do all of them like that."
+This is the one maker for every post, weekday and weekend (the weekend posts had their own copy until
+December 23, 2026). The flowers are Mom's choice. Gregg, December 5, 2026: she "much prefers" the flowery
+pictures and the calligraphy-like letters, so "do all of them like that."
 
-    python3 tools/make_slides.py slides.json out_dir [--no-record]
+    python3 tools/make_slides.py slides.json out_dir [--no-record] [--weekend]
     python3 tools/make_slides.py --list            (prints the picture types and the colour stories)
+
+--weekend is for the Saturday and Sunday posts. Same maker, same look. The only difference is the
+picture log it writes to: weekend/looks.json in place of looks.json. Both logs are always read, so no
+post copies another, weekday or weekend.
 
 slides.json:   {"seed": 20261207, "slides": ["text one", "text two", ...]}
   seed    the post date as a number (YYYYMMDD). It decides which pictures get painted.
@@ -55,7 +60,7 @@ TOOLS = Path(__file__).parent
 REPO = TOOLS.parent
 FONT_DIR = TOOLS / "fonts"
 LOOKS_FILE = REPO / "looks.json"
-WEEKEND_LOOKS_FILE = REPO / "weekend" / "looks.json"      # read only: the weekend posts wear the same look
+WEEKEND_LOOKS_FILE = REPO / "weekend" / "looks.json"      # the log of the Saturday and Sunday posts
 FONT_ITALIC, FONT_TEXT = "EBGaramond-Italic-600.woff2", "Lora-600.woff2"      # the big first letter and the references; the words
 
 # The safe boxes. Words never leave them.
@@ -501,23 +506,22 @@ def make_one(page, spec, words, look, seed, n, first=None):
 
 # --------------------------------------------------------------------------- main
 
-def load_history():
-    if LOOKS_FILE.exists():
-        return json.loads(LOOKS_FILE.read_text())
+def load_history(log):
+    if log.exists():
+        return json.loads(log.read_text())
     return {"sets": []}
 
 
-def neighbours(hist, seed):
+def neighbours(hist, other_log, seed):
     """The pictures of every other post, in date order: (the posts before this one, the posts after it).
-    The weekend posts count too (weekend/looks.json, read only, never written here), so a weekday post
-    never copies the weekend posts next to it. Weekend posts are painted weeks ahead, which is why
-    there can be posts 'after' this one."""
+    `hist` is the log this post is written to. `other_log` is the other one (weekday or weekend), which is
+    only read. Weekend posts are painted ahead of time, so there can be posts 'after' this one."""
     sets = [(int(s["seed"]), 0, s["looks"]) for s in hist.get("sets", []) if int(s["seed"]) != seed]
     try:
-        weekend = json.loads(WEEKEND_LOOKS_FILE.read_text()).get("sets", [])
-        sets += [(int(s["seed"]), 1, s["looks"]) for s in weekend]
+        other = json.loads(other_log.read_text()).get("sets", [])
+        sets += [(int(s["seed"]), 1, s["looks"]) for s in other]
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        pass                                  # no weekend log, or one this tool cannot read: go on without it
+        pass                                  # no other log, or one this tool cannot read: go on without it
     sets.sort(key=lambda t: (t[0], t[1]))
     return [l for d, _, l in sets if d < seed], [l for d, _, l in sets if d >= seed]
 
@@ -550,8 +554,9 @@ def main(argv):
         return
     args = [a for a in argv if not a.startswith("--")]
     if len(args) != 2:
-        stop("usage: python3 tools/make_slides.py slides.json out_dir [--no-record]   (or --list)")
+        stop("usage: python3 tools/make_slides.py slides.json out_dir [--no-record] [--weekend]   (or --list)")
     record = "--no-record" not in argv
+    log, other_log = (WEEKEND_LOOKS_FILE, LOOKS_FILE) if "--weekend" in argv else (LOOKS_FILE, WEEKEND_LOOKS_FILE)
     spec_in = json.loads(Path(args[0]).read_text())
     out = Path(args[1]).resolve()
     seed = int(spec_in.get("seed", 0))
@@ -575,8 +580,8 @@ def main(argv):
             ws = ws[1:] if lone else [rest] + ws[1:]
         slides.append(dict(text=main_text, ref=ref, words=ws, marks=[html.escape(w) for w in ws], cap=dict(quote=quote, letter=letter, lone=lone)))
 
-    hist = load_history()
-    before, after = neighbours(hist, seed)
+    hist = load_history(log)
+    before, after = neighbours(hist, other_log, seed)
 
     for d in ("feed", "story", "work"):
         (out / d).mkdir(parents=True, exist_ok=True)
@@ -682,8 +687,8 @@ def main(argv):
     print(text, end="")
     if record:
         hist["sets"] = [s for s in hist["sets"] if int(s["seed"]) != seed] + [{"seed": seed, "looks": looks}]
-        LOOKS_FILE.write_text(json.dumps(hist, indent=1) + "\n")
-        print(f"recorded this set in {LOOKS_FILE.name} (commit it with the pictures)")
+        log.write_text(json.dumps(hist, indent=1) + "\n")
+        print(f"recorded this set in {log.relative_to(REPO)} (commit it with the pictures)")
     print("look at sheet.jpg (the feed slides) and sheet-stories.jpg (the story pictures) in the out folder")
     print("ALL CHECKS PASSED")
 

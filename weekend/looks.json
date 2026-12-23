@@ -347,6 +347,96 @@
      "mood": "lilac"
     }
    ]
+  },
+  {
+   "seed": 20261226,
+   "looks": [
+    {
+     "family": "garland",
+     "mood": "ivory"
+    },
+    {
+     "family": "trellis",
+     "mood": "blush"
+    },
+    {
+     "family": "hydrangea",
+     "mood": "lilac"
+    },
+    {
+     "family": "stripe",
+     "mood": "butter"
+    },
+    {
+     "family": "frame",
+     "mood": "sky"
+    },
+    {
+     "family": "ditsy",
+     "mood": "mint"
+    },
+    {
+     "family": "corners",
+     "mood": "peach"
+    },
+    {
+     "family": "branch",
+     "mood": "dove"
+    },
+    {
+     "family": "border",
+     "mood": "porcelain"
+    },
+    {
+     "family": "arch",
+     "mood": "sage"
+    }
+   ]
+  },
+  {
+   "seed": 20261227,
+   "looks": [
+    {
+     "family": "dots",
+     "mood": "rosewater"
+    },
+    {
+     "family": "trellis",
+     "mood": "sky"
+    },
+    {
+     "family": "stripe",
+     "mood": "dove"
+    },
+    {
+     "family": "frame",
+     "mood": "butter"
+    },
+    {
+     "family": "branch",
+     "mood": "ivory"
+    },
+    {
+     "family": "ditsy",
+     "mood": "porcelain"
+    },
+    {
+     "family": "garland",
+     "mood": "sage"
+    },
+    {
+     "family": "border",
+     "mood": "mint"
+    },
+    {
+     "family": "corners",
+     "mood": "lilac"
+    },
+    {
+     "family": "hydrangea",
+     "mood": "peach"
+    }
+   ]
   }
  ]
 }
