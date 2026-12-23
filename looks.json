@@ -796,6 +796,43 @@
      "mood": "rosewater"
     }
    ]
+  },
+  {
+   "seed": 20261223,
+   "looks": [
+    {
+     "family": "arch",
+     "mood": "mint"
+    },
+    {
+     "family": "border",
+     "mood": "peach"
+    },
+    {
+     "family": "ditsy",
+     "mood": "blush"
+    },
+    {
+     "family": "stripe",
+     "mood": "ivory"
+    },
+    {
+     "family": "frame",
+     "mood": "sage"
+    },
+    {
+     "family": "corners",
+     "mood": "dove"
+    },
+    {
+     "family": "branch",
+     "mood": "rosewater"
+    },
+    {
+     "family": "dots",
+     "mood": "porcelain"
+    }
+   ]
   }
  ]
 }
