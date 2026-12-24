@@ -833,6 +833,43 @@
      "mood": "porcelain"
     }
    ]
+  },
+  {
+   "seed": 20261224,
+   "looks": [
+    {
+     "family": "hydrangea",
+     "mood": "porcelain"
+    },
+    {
+     "family": "garland",
+     "mood": "lilac"
+    },
+    {
+     "family": "trellis",
+     "mood": "sky"
+    },
+    {
+     "family": "stripe",
+     "mood": "rosewater"
+    },
+    {
+     "family": "arch",
+     "mood": "peach"
+    },
+    {
+     "family": "border",
+     "mood": "sage"
+    },
+    {
+     "family": "branch",
+     "mood": "mint"
+    },
+    {
+     "family": "ditsy",
+     "mood": "dove"
+    }
+   ]
   }
  ]
 }
