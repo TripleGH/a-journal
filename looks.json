@@ -915,6 +915,51 @@
      "mood": "dove"
     }
    ]
+  },
+  {
+   "seed": 20261229,
+   "looks": [
+    {
+     "family": "corners",
+     "mood": "sage"
+    },
+    {
+     "family": "stripe",
+     "mood": "sky"
+    },
+    {
+     "family": "trellis",
+     "mood": "butter"
+    },
+    {
+     "family": "hydrangea",
+     "mood": "rosewater"
+    },
+    {
+     "family": "border",
+     "mood": "lilac"
+    },
+    {
+     "family": "garland",
+     "mood": "porcelain"
+    },
+    {
+     "family": "arch",
+     "mood": "ivory"
+    },
+    {
+     "family": "dots",
+     "mood": "dove"
+    },
+    {
+     "family": "branch",
+     "mood": "blush"
+    },
+    {
+     "family": "frame",
+     "mood": "peach"
+    }
+   ]
   }
  ]
 }
