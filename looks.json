@@ -960,6 +960,51 @@
      "mood": "peach"
     }
    ]
+  },
+  {
+   "seed": 20261230,
+   "looks": [
+    {
+     "family": "branch",
+     "mood": "dove"
+    },
+    {
+     "family": "ditsy",
+     "mood": "ivory"
+    },
+    {
+     "family": "trellis",
+     "mood": "blush"
+    },
+    {
+     "family": "dots",
+     "mood": "sky"
+    },
+    {
+     "family": "stripe",
+     "mood": "porcelain"
+    },
+    {
+     "family": "arch",
+     "mood": "peach"
+    },
+    {
+     "family": "frame",
+     "mood": "butter"
+    },
+    {
+     "family": "corners",
+     "mood": "mint"
+    },
+    {
+     "family": "garland",
+     "mood": "sage"
+    },
+    {
+     "family": "border",
+     "mood": "rosewater"
+    }
+   ]
   }
  ]
 }
